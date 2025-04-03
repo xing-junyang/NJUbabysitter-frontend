@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "no-mixed-spaces-and-tabs": "off",
+    "vue/html-indent": "off"
+  },
+  "extends": [
+    "plugin:vue/vue3-recommended"
+  ],
+  "parserOptions": {
+    "ecmaVersion": 2021
+  }
+}
