@@ -1,5 +1,6 @@
 <script setup>
 
+import {mode} from "@/store/mode";
 </script>
 
 <template>
@@ -25,10 +26,21 @@
 					<span>数据集</span>
 				</router-link>
 			</div>
-			<div
-				class="header-menu-button"
-			>
-				<span>开始评估</span>
+			<div class="header-toggle-mode-button">
+				<div
+					class="header-menu-button-left"
+					:class="mode.getMode() === 'RAG' ? '' : 'inactive'"
+					@click="mode.setMode('RAG')"
+				>
+					<span>RAG</span>
+				</div>
+				<div
+					class="header-menu-button-right"
+					:class="mode.getMode() === 'RAG' ? 'inactive' : ''"
+					@click="mode.setMode('Prompt')"
+				>
+					<span>Prompt</span>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -103,5 +115,56 @@
 .header-menu-button.disabled {
 	background-color: var(--color-text-secondary);
 	cursor: not-allowed;
+}
+
+.header-toggle-mode-button{
+	display: flex;
+	flex-direction: row;
+}
+
+.header-menu-button-left {
+	padding: 8px 20px;
+	border-radius: 20px;
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+	background-color: var(--color-text);
+	border: 1px solid var(--color-text);
+	border-right: none;
+	color: var(--color-background);
+	cursor: pointer;
+
+	transition: all 0.3s ease-in-out;
+}
+
+.header-menu-button-right {
+	padding: 8px 20px;
+	border-radius: 20px;
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	background-color: var(--color-text);
+	border: 1px solid var(--color-text);
+	border-left: none;
+	color: var(--color-background);
+	cursor: pointer;
+
+	transition: all 0.3s ease-in-out;
+}
+
+.header-menu-button-left.inactive, .header-menu-button-right.inactive{
+	background-color: var(--color-background);
+	color: var(--color-text);
+}
+
+.header-menu-button-right.inactive{
+
+}
+
+.header-menu-button-left.inactive{
+	border-right: none;
+}
+
+.header-menu-button-left, .header-menu-button-right span{
+	font-size: 1.6rem;
+	font-weight: 800;
 }
 </style>
