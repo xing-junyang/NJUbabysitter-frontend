@@ -82,7 +82,7 @@ watch(() => props.show, (newVal) => {
 	width: var(--modal-width);
 	max-width: 800px;
 	height: var(--modal-height);
-	max-height: 500px;
+	max-height: 1000px;
 	z-index: 100;
 	display: flex;
 	flex-direction: column;
@@ -90,13 +90,14 @@ watch(() => props.show, (newVal) => {
 }
 
 .modal-overlay{
-	position: fixed;
 	top: 0;
 	left: 0;
 	width: 200vw;
 	height: 200vh;
-	background-color: rgba(0, 0, 0, 0.5);
-	transform: translateZ(0) translate(-50%, -50%);
+	background-color: rgba(0, 0, 0, 0.25);
+	backdrop-filter: blur(5px);
+	transform: translateZ(0) translate(-75%, -75%);
+	z-index: 99;
 }
 
 /* Modal 动画 */

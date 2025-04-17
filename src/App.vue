@@ -2,7 +2,11 @@
 	<div class="root-app">
 		<HeaderComponent />
 		<div class="main-container">
-			<router-view />
+			<router-view v-slot="{ Component }">
+				<transition name="fade" mode="out-in">
+					<component :is="Component"/>
+				</transition>
+			</router-view>
 		</div>
 	</div>
 </template>
@@ -38,6 +42,7 @@ html {
 	left: 0;
 	width: 100%;
 	height: 100%;
+	background-color: var(--color-background);
 }
 
 
@@ -70,7 +75,29 @@ html {
 
 .main-container{
 	width: 100%;
-	height: 100%;
+	height: calc(100% - 60px);
+	overflow: hidden;
+	position: relative;
+}
+
+* {
+	box-sizing: border-box;
+	user-select: none;
+}
+
+/* 定义过渡动画 */
+.fade-enter-active, .fade-leave-active {
+	transition: all 0.3s ease-in-out;
+}
+
+.fade-enter-from, .fade-leave-to {
+	opacity: 0;
+	transform: scale(0.98) translateY(20px);
+}
+
+.fade-enter-to, .fade-leave-from {
+	opacity: 1;
+	transform: scale(1) translateY(0);
 }
 
 </style>
