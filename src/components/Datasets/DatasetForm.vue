@@ -2,6 +2,7 @@
 import { ref, onMounted, computed, watch } from 'vue';
 import ragApis from '@/apis/ragApis';
 import DefaultModal from '@/components/Modals/DefaultModal.vue';
+import {toast} from "@/store/toast";
 
 const props = defineProps({
 	isEdit: {
@@ -99,9 +100,14 @@ const handleSubmit = async () => {
 		emit('saved');
 		emit('close');
 		resetForm();
+		if (!props.isEdit) {
+			toast.showToast('数据集上传成功', 'success');
+		} else {
+			toast.showToast('数据集更新成功', 'success');
+		}
 	} catch (error) {
 		console.error('保存数据集失败:', error);
-		alert('保存数据集失败，请检查表单并重试');
+		toast.showToast('数据集操作失败，请稍后重试', 'warning');
 	} finally {
 		loading.value = false;
 	}

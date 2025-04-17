@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue';
 import ragApis from '@/apis/ragApis';
+import {toast} from "@/store/toast";
 
 const props = defineProps({
 	datasets: {
@@ -31,7 +32,7 @@ const handleDelete = async (datasetId) => {
 		}
 	} catch (error) {
 		console.error('删除数据集失败:', error);
-		alert('删除数据集失败，请稍后重试');
+		toast.showToast('删除数据集失败，请稍后重试', 'warning');
 	}
 };
 

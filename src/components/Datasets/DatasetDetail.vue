@@ -2,6 +2,8 @@
 import {ref, onMounted, watch} from 'vue';
 import ragApis from '@/apis/ragApis';
 import DefaultModal from '@/components/Modals/DefaultModal.vue';
+import {parseFileType} from "@/store/utils";
+import {toast} from "@/store/toast";
 
 const props = defineProps({
 	datasetId: {
@@ -36,6 +38,7 @@ const fetchDatasetDetail = async (id) => {
 	} catch (err) {
 		console.error('获取数据集详情失败:', err);
 		error.value = '无法加载数据集详情，请稍后重试';
+		toast.showToast('无法加载数据集详情，请稍后重试', 'warning');
 	} finally {
 		loading.value = false;
 	}
@@ -122,7 +125,7 @@ const closeModal = () => {
                 <i class="fa-solid fa-file-code"></i>
                 文件格式
               </span>
-							<span class="item-value">{{ dataset.file_format || '未知' }}</span>
+							<span class="item-value">{{ parseFileType(dataset.format) }}</span>
 						</div>
 
 						<div class="detail-item" v-if="dataset.file_size">

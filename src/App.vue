@@ -8,16 +8,31 @@
 				</transition>
 			</router-view>
 		</div>
+
+		<TopToast
+			:show="toast.getToast().toastVisible"
+			:type="toast.getToast().toastType"
+			@close="toast.getToast().toastVisible = false"
+		>
+			{{ toast.getToast().toastMessage }}
+		</TopToast>
 	</div>
 </template>
 
 <script>
 
 import HeaderComponent from "@/components/HeaderComponent.vue";
+import {toast} from "./store/toast";
+import TopToast from "@/components/Toasts/TopToast.vue";
 
 export default {
 	name: 'App',
-	components: {HeaderComponent},
+	computed: {
+		toast() {
+			return toast
+		}
+	},
+	components: {TopToast, HeaderComponent},
 }
 </script>
 
