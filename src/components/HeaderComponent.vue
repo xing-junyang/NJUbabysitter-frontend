@@ -20,6 +20,7 @@ import {mode} from "@/store/mode";
 					<span>任务</span>
 				</router-link>
 				<router-link
+					v-if="mode.getMode() === 'RAG'"
 					to="/datasets"
 					class="header-navigate-item"
 				>
