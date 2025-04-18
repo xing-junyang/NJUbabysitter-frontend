@@ -130,7 +130,7 @@
 							</div>
 							<div class="prompt-metrics">
 								<div class="prompt-metric">
-									<span>流畅度</span>
+									<span>完整度</span>
 									<div class="progress-bar">
 										<div class="progress" style="width: 75%"></div>
 									</div>

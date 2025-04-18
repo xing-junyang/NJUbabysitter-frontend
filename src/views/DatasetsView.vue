@@ -103,7 +103,7 @@ const refreshDatasets = () => {
 		<div class="header-section">
 			<div class="title-section">
 				<h1>数据集管理</h1>
-				<p class="subtitle">上传、管理和组织您的训练和测试数据集</p>
+				<p class="subtitle">上传、管理和组织您的测试数据集</p>
 			</div>
 
 			<!-- 搜索和上传按钮 -->
@@ -176,6 +176,7 @@ const refreshDatasets = () => {
 
 		<!-- 分页控件 -->
 		<PaginationComponent
+			v-if="searchQuery === ''"
 			:current-page="currentPage"
 			:total-pages="totalPages"
 			@page-change="handlePageChange"

@@ -2,6 +2,7 @@
 import { ref, onMounted, watch } from 'vue';
 import ragApis from '@/apis/ragApis';
 import {toast} from "@/store/toast";
+import LoaderComponent from "@/components/LoaderComponent.vue";
 
 const props = defineProps({
 	datasets: {
@@ -78,10 +79,9 @@ const formatDate = (dateString) => {
 				<tbody v-else-if="loading">
 				<tr>
 					<td colspan="5" >
-						<div class="loading-cell">
-							<div class="loader"></div>
-							<span>加载数据集...</span>
-						</div>
+						<LoaderComponent>
+							加载数据集...
+						</LoaderComponent>
 					</td>
 				</tr>
 				</tbody>
@@ -175,47 +175,7 @@ td {
 	color: #f44336;
 }
 
-.loading-cell, .empty-cell {
-	height: 200px;
-	text-align: center;
-	color: var(--color-text-secondary);
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 16px;
-}
-
-.loading-cell, .empty-cell i {
-	font-size: 48px;
-	opacity: 0.6;
-}
-
-.loading-cell, .empty-cell span {
-	font-size: 13px;
-	color: var(--color-text-secondary);
-}
-
-.loader {
-	width: 40px;
-	height: 40px;
-	border: 4px solid var(--color-background-lighter);
-	border-radius: 50%;
-	border-top: 4px solid var(--color-nju);
-	animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-	0% {
-		transform: rotate(0deg);
-	}
-	100% {
-		transform: rotate(360deg);
-	}
-}
-
 tbody tr {
-	cursor: pointer;
 	transition: background-color 0.2s ease;
 	font-size: 14px;
 }
