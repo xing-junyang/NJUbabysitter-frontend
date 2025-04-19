@@ -167,7 +167,7 @@ const handleSubmit = async () => {
 
 		if (props.isEdit) {
 			if (mode.getMode() === 'Prompt') {
-				//TODO: do something...
+				toast.showToast("该功能暂未开放", 'warning');
 			} else {
 				await ragApis.evaluationApi.updateEvaluation(props.eval.id, formData);
 			}
@@ -183,7 +183,7 @@ const handleSubmit = async () => {
 		emit('close');
 		resetForm();
 		if (!props.isEdit) {
-			toast.showToast('创建成功，您可以开始运行这一评估', 'success');
+			toast.showToast('创建成功', 'success');
 		} else {
 			toast.showToast('更新评估成功', 'success');
 		}
@@ -276,7 +276,7 @@ const closeModal = () => {
 						v-if="!isEdit && mode.getMode() === 'Prompt'"
 						class="form-group"
 					>
-						<label for="description">评估 Prompt</label>
+						<label for="description">评估 Prompt <span class="required">*</span></label>
 						<textarea
 							v-model="promptModel"
 							rows="4"

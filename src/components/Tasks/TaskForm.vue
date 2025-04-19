@@ -358,12 +358,14 @@ const closeModal = () => {
 									<div
 										v-for="promptCategory in Object.keys(availablePromptTypes)"
 										class="prompt-type-category-container"
+										:key="promptCategory"
 									>
 										<span class="prompt-type-category-container title">{{promptCategory}}</span>
 										<span
 											v-for="promptItem in availablePromptTypes[promptCategory]"
 											class="prompt-type-item-container"
 											:class="{'active': chosenPromptType === promptItem}"
+											:key="promptItem"
 											@click="handleChoosePromptType(promptItem)"
 										>
 											{{promptItem}}

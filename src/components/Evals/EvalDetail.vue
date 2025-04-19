@@ -372,6 +372,7 @@ const closeModal = () => {
 	line-height: 1.6;
 	white-space: pre-line;
 	font-size: 14px;
+	user-select: text;
 }
 
 .eval-result-container{
@@ -396,6 +397,10 @@ const closeModal = () => {
 	padding: 6px;
 	text-align: left;
 	border-bottom: 1px solid var(--color-background-lighter);
+}
+
+.eval-result-table th{
+	white-space: nowrap;
 }
 
 .eval-result-table th {
