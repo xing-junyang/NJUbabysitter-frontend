@@ -10,6 +10,7 @@ const task = {
      * @param {string} taskData.name - 任务名称
      * @param {string} taskData.description - 任务描述
      * @param {string} [taskData.status="进行中"] - 任务状态
+     * @param {Object} taskData.metrics - 评估指标
      * @returns {Promise} 创建的任务详情
      */
     createTask(taskData) {

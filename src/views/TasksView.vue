@@ -3,7 +3,6 @@ import {ref, onMounted, computed, watch} from 'vue';
 import ragApis from '@/apis/ragApis';
 import promptApis from "@/apis/promptApis";
 import TaskForm from "@/components/Tasks/TaskForm.vue";
-import DatasetForm from "@/components/Datasets/DatasetForm.vue";
 import {mode} from "@/store/mode";
 import PaginationComponent from "@/components/PaginationComponent.vue";
 import LoaderComponent from "@/components/LoaderComponent.vue";
@@ -122,6 +121,7 @@ const handlePageChange = (page) => {
 };
 
 const refreshTasks = () => {
+	tasks.value = [];
 	fetchTasks();
 };
 
@@ -163,7 +163,7 @@ watch(mode.getModeRef(), () => {
 				</div>
 
 				<button class="upload-btn" @click="openNewTaskForm">
-					<i class="fa-solid fa-upload"></i>
+					<i class="fa-solid fa-plus-circle"></i>
 					新建任务
 				</button>
 			</div>
@@ -184,8 +184,8 @@ watch(mode.getModeRef(), () => {
 			加载任务列表...
 		</LoaderComponent>
 		<div v-else class="tasks-list">
-			<div v-if="filteredTasks.length === 0" class="no-tasks-message">
-				<div v-if="!loading && tasks.length === 0 && !errorMessage" class="empty-state">
+			<div v-if="!loading && filteredTasks.length === 0" class="no-tasks-message">
+				<div v-if="tasks.length === 0" class="empty-state">
 					<div class="empty-icon">
 						<i class="fa-solid fa-tasks"></i>
 					</div>

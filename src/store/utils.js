@@ -11,3 +11,33 @@ export function parseFileType(fileFormat) {
         return '未知格式';
     }
 }
+
+export function categorizeMetric(metrics) {
+    const arrangedMetrics = [];
+    for (const metricKey of Object.keys(metrics)) {
+        const metric = metrics[metricKey];
+        const category = metrics[metricKey].category;
+        if(arrangedMetrics.find((item) => {return category === item.name})){
+            const targetCategory = arrangedMetrics.find((item) => {return category === item.name})
+            targetCategory.metrics.push({
+                name: metricKey,
+                metric: metric
+            })
+        }else{
+            arrangedMetrics.push({
+                name: category,
+                metrics: [{
+                    name: metricKey,
+                    metric: metric
+                }]
+            })
+        }
+    }
+    return arrangedMetrics;
+}
+
+export const formatDate = (dateString) => {
+    if (!dateString) return '未知时间';
+    const date = new Date(dateString);
+    return date.toLocaleString();
+};

@@ -11,7 +11,6 @@ const evaluation = {
      * @param {string} evaluationData.name - 评估名称
      * @param {string} evaluationData.description - 评估描述
      * @param {number} [evaluationData.dataset_id] - 关联的数据集ID
-     * @param {Object} [evaluationData.config] - 评估配置
      * @returns {Promise} 创建的评估详情
      */
     createEvaluation(taskId, evaluationData) {
@@ -43,7 +42,6 @@ const evaluation = {
      * @param {string} [evaluationData.name] - 更新后的评估名称
      * @param {string} [evaluationData.description] - 更新后的评估描述
      * @param {string} [evaluationData.status] - 更新后的评估状态
-     * @param {Object} [evaluationData.config] - 更新后的评估配置
      * @returns {Promise} 更新后的评估详情
      */
     updateEvaluation(evalId, evaluationData) {

@@ -5,6 +5,7 @@ import promptApis from "@/apis/promptApis";
 import DefaultModal from '@/components/Modals/DefaultModal.vue';
 import {toast} from "@/store/toast";
 import {mode} from "@/store/mode";
+import {categorizeMetric} from "@/store/utils";
 
 const props = defineProps({
 	isEdit: {
@@ -27,18 +28,62 @@ const name = ref('');
 const description = ref('');
 const loading = ref(false);
 const errors = ref({});
+const availableMetrics = ref(null);
+const selectedMetrics = ref([]);
 
 const formTitle = computed(() => props.isEdit ? '编辑任务' : '新建任务');
 const submitButtonText = computed(() => props.isEdit ? '保存更改' : '新建任务');
 
 watch(() => props.visible, (newVal) => {
+	if (newVal){
+		getAvailableMetrics();
+	}
+
 	if (newVal && props.isEdit && props.task) {
 		name.value = props.task.name || '';
 		description.value = props.task.description || '';
+		selectedMetrics.value = props.task.metrics ? Object.keys(props.task.metrics).map((key) => {
+			return {
+				name: key,
+				metric: props.task.metrics[key]
+			};
+		}) : [];
+		console.log('当前选中的指标:', props.task.metrics, selectedMetrics.value);
 	} else if (newVal) {
 		resetForm();
 	}
 });
+
+const getAvailableMetrics = async () => {
+	if (mode.getMode() === 'Prompt') {
+	//TODO: 获取可用的指标
+	} else {
+		try {
+			const response = await ragApis.metricApi.getAvailableMetrics();
+			if (response && response.data) {
+				// availableMetrics.value = response.data;
+				const metrics = response.data.metrics;
+				availableMetrics.value = categorizeMetric(metrics);
+			} else {
+				toast.showToast('获取可用指标失败', 'warning');
+			}
+		} catch (error) {
+			console.error('获取可用指标失败:', error);
+			toast.showToast('获取可用指标失败', 'warning');
+		}
+	}
+}
+
+const addMetric = (metric) => {
+	if (!selectedMetrics.value.includes(metric)) {
+		selectedMetrics.value.push(metric);
+	}else{
+		const index = selectedMetrics.value.indexOf(metric);
+		if (index > -1) {
+			selectedMetrics.value.splice(index, 1);
+		}
+	}
+};
 
 const resetForm = () => {
 	name.value = '';
@@ -55,6 +100,21 @@ const validateForm = () => {
 		isValid = false;
 	}
 
+	if (name.value.length > 50) {
+		errors.value.name = '数据集名称不能超过50个字符';
+		isValid = false;
+	}
+
+	if (description.value.length > 200) {
+		errors.value.desc = '数据集描述不能超过200个字符';
+		isValid = false;
+	}
+
+	if (selectedMetrics.value.length === 0) {
+		errors.value.metrics = '请选择至少一个评估指标';
+		isValid = false;
+	}
+
 	return isValid;
 };
 
@@ -66,7 +126,14 @@ const handleSubmit = async () => {
 		const formData = {
 			name: name.value.trim(),
 			description: description.value.trim() || '',
-			status: 'active'
+			status: 'active',
+			metrics: (() => {
+				const metrics = {};
+				selectedMetrics.value.forEach((metric) => {
+					metrics[metric.name] = metric.metric;
+				});
+				return metrics;
+			})()
 		};
 
 		if (props.isEdit) {
@@ -142,8 +209,38 @@ const closeModal = () => {
 							id="description"
 							v-model="description"
 							rows="4"
+							:class="{'input-error': errors.name}"
 							placeholder="输入任务描述（可选）"
 						></textarea>
+						<div class="error-message" v-if="errors.desc">{{ errors.desc }}</div>
+					</div>
+
+					<div
+						v-if="!props.isEdit"
+						class="form-group"
+					>
+						<label for="description">评估指标 <span class="required">*</span></label>
+						<div class="metric-container">
+							<div
+								v-for="category in availableMetrics"
+								v-bind:key="category.name"
+								class="metric-category-container"
+							>
+								<span>{{category.name}}</span>
+								<div class="metric-item-container">
+									<div
+										v-for="metric in category.metrics"
+										v-bind:key="metric.name"
+										class="metric-item"
+										@click="addMetric(metric)"
+										:class="{'active': selectedMetrics.find(m => m.name === metric.name)}"
+									>
+										{{metric.metric.name}}
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="error-message" v-if="errors.metrics">{{ errors.metrics }}</div>
 					</div>
 
 					<div class="form-actions">
@@ -198,7 +295,7 @@ const closeModal = () => {
 }
 
 .form-group {
-	margin-bottom: 24px;
+	margin-bottom: 12px;
 }
 
 label {
@@ -231,6 +328,75 @@ textarea:focus {
 	border-color: #f44336 !important;
 }
 
+.metric-container{
+	display: flex;
+	flex-direction: column;
+	border-radius: 12px;
+	padding: 6px 0;
+	background-color: var(--color-background-secondary);
+	border: 1px solid var(--color-border);
+	transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.metric-category-container{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 16px;
+	background-color: transparent;
+	transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.metric-category-container:last-child{
+	border-bottom: none;
+}
+
+.metric-category-container span{
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--color-text);
+	white-space: nowrap;
+	padding-right: 1rem;
+}
+
+.metric-item-container{
+	display: flex;
+	gap: 8px;
+	background-color: transparent;
+	overflow-y: scroll;
+	scrollbar-width: none;
+}
+
+.metric-item-container::-webkit-scrollbar {
+	display: none;
+}
+
+.metric-item{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 4px 12px;
+	border-radius: 16px;
+	background-color: var(--color-background-secondary);
+	border: 1px solid var(--color-border);
+	cursor: pointer;
+	white-space: nowrap;
+	color: var(--color-text);
+	font-size: 13px;
+	transition: all 0.2s;
+}
+
+.metric-item:hover {
+	background-color: var(--color-background-lighter);
+}
+
+.metric-item.active {
+	background-color: var(--color-nju);
+	color: white;
+	border: 1px solid var(--color-nju);
+}
+
 .error-message {
 	color: #f44336;
 	font-size: 14px;
@@ -251,14 +417,14 @@ textarea:focus {
 	display: flex;
 	justify-content: flex-end;
 	gap: 16px;
-	margin-top: 32px;
+	margin-top: 24px;
 }
 
 .cancel-btn {
 	background-color: transparent;
 	color: var(--color-text-secondary);
 	border: 1px solid var(--color-border);
-	padding: 10px 20px;
+	padding: 6px 20px;
 	border-radius: 12px;
 	cursor: pointer;
 	font-size: 16px;
@@ -274,7 +440,7 @@ textarea:focus {
 	background-color: var(--color-nju);
 	color: white;
 	border: none;
-	padding: 10px 24px;
+	padding: 6px 24px;
 	border-radius: 12px;
 	cursor: pointer;
 	font-size: 16px;

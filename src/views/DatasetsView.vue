@@ -148,7 +148,7 @@ const refreshDatasets = () => {
 				@view="openDetailModal"
 			>
 				<template #empty>
-					<div v-if="!loading && datasets.length === 0 && !errorMessage" class="empty-state">
+					<div v-if="datasets.length === 0" class="empty-state">
 						<div class="empty-icon">
 							<i class="fa-solid fa-database"></i>
 						</div>
@@ -161,14 +161,10 @@ const refreshDatasets = () => {
 					</div>
 					<div v-else class="empty-state">
 						<div class="empty-icon">
-							<i class="fa-solid fa-database"></i>
+							<i class="fa-solid fa-question-circle"></i>
 						</div>
-						<h3>暂无相关数据集</h3>
-						<p>您还没有相关的数据集，请点击"上传数据集"按钮自行添加您的数据集。</p>
-						<button class="upload-btn" @click="openUploadForm">
-							<i class="fa-solid fa-upload"></i>
-							上传数据集
-						</button>
+						<h3>没有找到匹配的数据集</h3>
+						<p>请尝试不同的搜索条件。</p>
 					</div>
 				</template>
 			</DatasetTable>

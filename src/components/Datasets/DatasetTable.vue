@@ -3,6 +3,7 @@ import { ref, onMounted, watch } from 'vue';
 import ragApis from '@/apis/ragApis';
 import {toast} from "@/store/toast";
 import LoaderComponent from "@/components/LoaderComponent.vue";
+import {formatDate} from "@/store/utils";
 
 const props = defineProps({
 	datasets: {
@@ -35,12 +36,6 @@ const handleDelete = async (datasetId) => {
 		console.error('删除数据集失败:', error);
 		toast.showToast('删除数据集失败，请稍后重试', 'warning');
 	}
-};
-
-const formatDate = (dateString) => {
-	if (!dateString) return '未知时间';
-	const date = new Date(dateString);
-	return date.toLocaleString();
 };
 </script>
 

@@ -75,6 +75,10 @@ html {
 	--color-nju: #622dc9;
 	--color-nju-lighter: #9661ff;
 	--color-nju-light: #b393ff;
+	--color-secondary: #666666;
+	--color-secondary-lighter: #999999;
+	--color-danger: #ff4d4f;
+	--color-danger-lighter: #ff7875;
 }
 
 :root.light {

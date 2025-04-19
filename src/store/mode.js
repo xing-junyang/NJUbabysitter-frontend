@@ -18,6 +18,8 @@ export const mode = {
             });
         }
 
+        console.log(window.location.pathname);
+
         if (type === 'Prompt') {
             // 如果在 /dataset 路径下，跳转到 /
             if (window.location.pathname === '/datasets') {
@@ -25,8 +27,8 @@ export const mode = {
             }
         }
 
-        // 如果在任务详情页，跳转到 /
-        if (window.location.pathname.includes('/task/')) {
+        // 如果在任务详情页（需要正则匹配 task/[0-9]+），跳转到 /
+        if (router.currentRoute.value.name === 'TaskDetailsView') {
             gotoMainPage();
         }
     },
