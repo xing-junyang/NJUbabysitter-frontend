@@ -3,12 +3,13 @@ import router from "@/router";
 
 
 const _mode = reactive({
-    type: 'RAG',
+    type: window.localStorage.getItem('mode') || 'RAG',
 })
 
 export const mode = {
     setMode(type) {
         _mode.type = type;
+        window.localStorage.setItem('mode', type);
 
         const gotoMainPage = () => {
             // 使用 router 对象进行跳转
