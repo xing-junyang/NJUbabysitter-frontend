@@ -230,7 +230,10 @@ const closeModal = () => {
 						class="form-group"
 					>
 						<label for="description">评估数据集 <span class="required">*</span></label>
-						<div class="dataset-container">
+						<div
+							v-if="datasets.length !== 0"
+							class="dataset-container"
+						>
 							<div class="dataset-list">
 								<div
 									v-for="dataset in datasets"

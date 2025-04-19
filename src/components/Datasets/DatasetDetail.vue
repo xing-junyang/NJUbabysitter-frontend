@@ -101,7 +101,7 @@ const closeModal = () => {
                 <i class="fa-solid fa-file-alt"></i>
                 文件名称
               </span>
-							<span class="item-value">{{ dataset.file_name || '未知' }}</span>
+							<span class="item-value">{{ dataset.file_path || '未知' }}</span>
 						</div>
 
 						<div class="detail-item">
