@@ -80,7 +80,7 @@ watch(() => props.show, (newVal) => {
 	transform-style: preserve-3d;
 	transform-origin: 0 90% 0;
 	width: var(--modal-width);
-	max-width: 800px;
+	max-width: 1200px;
 	height: var(--modal-height);
 	max-height: 1000px;
 	z-index: 100;

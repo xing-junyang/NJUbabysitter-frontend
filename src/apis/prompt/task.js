@@ -13,7 +13,7 @@ const task = {
      * @returns {Promise} 创建的任务详情
      */
     createTask(taskData) {
-        return axios.post("/api/tasks", taskData);
+        return axios.post("/api/tasks/", taskData);
     },
 
     /**
@@ -24,7 +24,7 @@ const task = {
      * @returns {Promise} 任务列表，包含分页信息
      */
     getTaskList(params = { page: 1, per_page: 10 }) {
-        return axios.get("/api/tasks", { params });
+        return axios.get("/api/tasks/", { params });
     },
 
     /**

@@ -99,9 +99,16 @@ const fetchTasks = async () => {
 			throw new Error('Unsupported mode');
 		}
 
-		tasks.value = response.data.items || response.data.datasets || [];
+		if (mode.getMode() === 'RAG'){
+			tasks.value = response.data.items || [];
+		} else if (mode.getMode() === 'Prompt'){
+			tasks.value = response.data.data.items || [];
+		}
+
 		totalItems.value = response.data.total || tasks.value.length;
 		totalPages.value = response.data.total_pages || Math.ceil(totalItems.value / perPage.value);
+
+		console.log(response.data)
 
 		if (tasks.value.length === 0 && currentPage.value > 1 && totalPages.value > 0) {
 			currentPage.value = totalPages.value;
@@ -161,6 +168,15 @@ watch(mode.getModeRef(), () => {
 						<i class="fa-solid fa-times"></i>
 					</button>
 				</div>
+
+				<button
+					v-if="mode.getMode() === 'Prompt'"
+					class="upload-btn metric-btn"
+					@click="openNewCustomMetricForm"
+				>
+					<i class="fa-solid fa-dashboard"></i>
+					自定义指标管理
+				</button>
 
 				<button class="upload-btn" @click="openNewTaskForm">
 					<i class="fa-solid fa-plus-circle"></i>
@@ -360,6 +376,14 @@ watch(mode.getModeRef(), () => {
 
 .upload-btn:hover {
 	background-color: var(--color-nju-lighter);
+}
+
+.metric-btn {
+	background-color: var(--color-background-secondary);
+}
+
+.metric-btn:hover {
+	background-color: var(--color-background-lighter);
 }
 
 .error-message-container {

@@ -30,6 +30,7 @@ const emit = defineEmits(['close', 'saved']);
 
 const name = ref('');
 const description = ref('');
+const promptModel = ref('')
 const loading = ref(false);
 const errors = ref({});
 const datasets = ref([]);
@@ -110,22 +111,31 @@ const validateForm = () => {
 	let isValid = true;
 
 	if (!name.value.trim()) {
-		errors.value.name = '请输入数据集名称';
+		errors.value.name = '请输入评估名称';
 		isValid = false;
 	}
 
 	if (name.value.length > 50) {
-		errors.value.name = '数据集名称不能超过50个字符';
+		errors.value.name = '评估名称不能超过50个字符';
 		isValid = false;
 	}
 
 	if (description.value.length > 200) {
-		errors.value.desc = '数据集描述不能超过200个字符';
+		errors.value.desc = '评估描述不能超过200个字符';
 		isValid = false;
 	}
 
-	if (chosenDataset.value === -1) {
+	if (props.isEdit){
+		return isValid;
+	}
+
+	if (mode.getMode() === 'RAG' && chosenDataset.value === -1) {
 		errors.value.dataset = '请选择数据集';
+		isValid = false;
+	}
+
+	if (mode.getMode() === 'Prompt' && !promptModel.value) {
+		errors.value.prompt = '请输入待评估的 Prompt';
 		isValid = false;
 	}
 
@@ -139,12 +149,20 @@ const handleSubmit = async () => {
 	try {
 		const formData = {
 			name: name.value.trim(),
-			status: 'active',
-			dataset_id: chosenDataset.value,
 		};
 
 		if (description.value) {
 			formData.description = description.value.trim();
+		}
+
+		if (mode.getMode() === 'RAG') {
+			formData.status = 'active';
+			formData.dataset_id = chosenDataset.value;
+		}
+
+		if (mode.getMode() === 'Prompt') {
+			formData.prompt = promptModel.value;
+			formData.task_id = props.task.id;
 		}
 
 		if (props.isEdit) {
@@ -155,7 +173,7 @@ const handleSubmit = async () => {
 			}
 		} else {
 			if (mode.getMode() === 'Prompt') {
-
+				await promptApis.evaluationApi.createEvaluation(formData)
 			} else {
 				await ragApis.evaluationApi.createEvaluation(props.task.id, formData);
 			}
@@ -220,13 +238,14 @@ const closeModal = () => {
 							id="description"
 							v-model="description"
 							rows="4"
-							:class="{'input-error': errors.name}"
+							:class="{'input-error': errors.desc}"
 							placeholder="输入评估描述（可选）"
 						></textarea>
 						<div class="error-message" v-if="errors.desc">{{ errors.desc }}</div>
 					</div>
 
 					<div
+						v-if="mode.getMode() === 'RAG'"
 						class="form-group"
 					>
 						<label for="description">评估数据集 <span class="required">*</span></label>
@@ -251,6 +270,20 @@ const closeModal = () => {
 							</div>
 						</div>
 						<div class="error-message" v-if="errors.dataset">{{ errors.dataset }}</div>
+					</div>
+
+					<div
+						v-if="!isEdit && mode.getMode() === 'Prompt'"
+						class="form-group"
+					>
+						<label for="description">评估 Prompt</label>
+						<textarea
+							v-model="promptModel"
+							rows="4"
+							:class="{'input-error': errors.prompt}"
+							placeholder="输入待评估的 Prompt"
+						></textarea>
+						<div class="error-message" v-if="errors.prompt">{{ errors.prompt }}</div>
 					</div>
 
 					<div class="form-actions">

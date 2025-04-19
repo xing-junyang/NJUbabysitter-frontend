@@ -110,13 +110,13 @@ const fetchTaskDetails = async () => {
 		let response = null;
 		if (mode.getMode() === 'RAG'){
 			response = await ragApis.taskApi.getTaskDetail(taskId.value);
+			task.value = response.data || {};
 		}else if (mode.getMode() === 'Prompt'){
 			response = await promptApis.taskApi.getTaskDetail(taskId.value);
+			task.value = response.data.data || {};
 		} else {
 			throw new Error('Unsupported mode');
 		}
-
-		task.value = response.data || {};
 	} catch (error) {
 		console.error('获取任务详细信息失败:', error);
 		errorMessage.value = '无法加载任务详细信息，请稍后重试';
@@ -134,13 +134,14 @@ const fetchEvaluations = async () => {
 		let response = null;
 		if (mode.getMode() === 'RAG'){
 			response = await ragApis.evaluationApi.getEvaluationList(taskId.value);
+			evaluations.value = response.data.items || [];
 		}else if (mode.getMode() === 'Prompt'){
-			//TODO: 需要实现获取评估列表的接口
+			response = await promptApis.evaluationApi.getEvaluationList(taskId.value);
+			evaluations.value = response.data.data || [];
 		} else {
 			throw new Error('Unsupported mode');
 		}
 
-		evaluations.value = response.data.items || [];
 		console.log('评估列表:', evaluations.value);
 	} catch (error) {
 		console.error('获取评估列表失败:', error);
@@ -256,12 +257,28 @@ const checkTooLongDesc = () => {
 			<div class="task-details-item" style="align-items: center;">
 				<i class="fa-solid fa-satellite"></i>
 				<span class="title">使用指标</span>
-				<span
-					v-for="[key, value] in Object.entries(task.metrics)" :key="key"
+				<div
+					v-if="mode.getMode() === 'RAG'"
 					class="metrics"
 				>
-					{{value.name}}
-				</span>
+					<span
+						v-for="[key, value] in Object.entries(task.metrics)" :key="key"
+						class="metric-items"
+					>
+						{{value.name}}
+					</span>
+				</div>
+				<div
+					v-else
+					class="metrics"
+				>
+					<span
+						v-for="name in task.metrics" :key="name"
+						class="metric-items"
+					>
+						{{name}}
+					</span>
+				</div>
 			</div>
 			<div class="task-details-item">
 				<i class="fa-solid fa-info-circle"></i>
@@ -573,6 +590,12 @@ const checkTooLongDesc = () => {
 }
 
 .task-details-item .metrics {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.task-details-item .metric-items {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;

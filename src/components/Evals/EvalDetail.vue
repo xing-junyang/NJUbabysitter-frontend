@@ -32,12 +32,19 @@ watch(() => props.visible, (newVal) => {
 
 const getEvalResults = async (evalId) => {
 	loading.value = true;
+	console.log('getting result', props.eval.id);
 	try {
 		if (mode.getMode() === 'RAG'){
 			const response = await ragApis.evaluationApi.getEvaluationResults(evalId);
 			evalDetail.value = response.data;
-		}else{
-			//TODO: do something
+		} else {
+			const response = await promptApis.evaluationApi.getEvaluationResults(evalId);
+			if (!response.data.success) {
+				toast.showToast('获取评估结果失败，请稍后重试', 'warning');
+				return;
+			}
+			console.log('response.data', response.data);
+			evalDetail.value.evaluation = response.data.data;
 		}
 	} catch (error) {
 		console.error('获取评估结果失败:', error);
@@ -56,7 +63,7 @@ const closeModal = () => {
 <template>
 	<DefaultModal
 		:show="visible"
-		width="650px"
+		:width="mode.getMode() === 'RAG' ? '550px' : '1200px'"
 		height="auto"
 		@closeModal="closeModal"
 	>
@@ -76,62 +83,76 @@ const closeModal = () => {
 				</LoaderComponent>
 
 				<div v-else-if="evalDetail" class="eval-details">
-					<div class="detail-header">
-						<div class="eval-name">{{ evalDetail.evaluation.name }}</div>
-						<div class="eval-id">ID: {{ evalDetail.evaluation.id }}</div>
-					</div>
+					<div class="eval-details-left">
+						<div class="detail-header">
+							<div class="eval-name">{{ evalDetail.evaluation.name || '未知' }}</div>
+							<div class="eval-id">ID: {{ evalDetail.evaluation.id || '未知' }}</div>
+						</div>
 
-					<div class="detail-section">
-						<div class="section-label">基本信息</div>
+						<div class="detail-section">
+							<div class="section-label">基本信息</div>
 
-						<div class="detail-item">
+							<div class="detail-item">
 							<span class="item-label">
 								<i class="fa-solid fa-calendar-days"></i>
 								创建时间
 							</span>
-							<span class="item-value">{{formatDate(evalDetail.evaluation.created_at)}}</span>
-						</div>
+								<span class="item-value">{{formatDate(evalDetail.evaluation.created_at)}}</span>
+							</div>
 
-						<div class="detail-item">
+							<div
+								v-if="mode.getMode()==='RAG'"
+								class="detail-item"
+							>
 							<span class="item-label">
 								<i class="fa-solid fa-check-circle"></i>
 								评估状态
 							</span>
-							<span class="item-value">{{evalDetail.evaluation.status}}</span>
-						</div>
+								<span class="item-value">{{evalDetail.evaluation.status}}</span>
+							</div>
 
-						<div class="detail-item">
+							<div
+								v-if="mode.getMode() === 'RAG'"
+								class="detail-item"
+							>
 							<span class="item-label">
 								<i class="fa-solid fa-file-alt"></i>
 								评估指标数量
 							</span>
-							<span class="item-value">{{evalDetail.results.length === 0 ? '暂未评估' : evalDetail.results.length }}</span>
-						</div>
-					</div>
-
-					<div class="detail-section" v-if="evalDetail.evaluation.description">
-						<div class="section-label">描述</div>
-						<div class="description-content">{{ evalDetail.evaluation.description }}</div>
-					</div>
-
-					<div class="detail-section">
-						<div class="section-label">评估结果</div>
-						<div class="eval-result-container">
-							<div
-								v-if="evalDetail.results.length === 0"
-								class="eval-empty-result"
-							>
-								暂无评估结果
+								<span
+									class="item-value"
+								>
+								{{evalDetail.results.length === 0 ? '暂未评估' : evalDetail.results.length }}
+							</span>
 							</div>
-							<div v-else>
-								<table class="eval-result-table">
-									<thead>
+						</div>
+
+						<div class="detail-section" v-if="evalDetail.evaluation.description">
+							<div class="section-label">描述</div>
+							<div class="description-content">{{ evalDetail.evaluation.description }}</div>
+						</div>
+
+						<div
+							v-if="mode.getMode() === 'RAG'"
+							class="detail-section"
+						>
+							<div class="section-label">评估结果</div>
+							<div class="eval-result-container">
+								<div
+									v-if="evalDetail.results.length === 0"
+									class="eval-empty-result"
+								>
+									暂无评估结果
+								</div>
+								<div v-else>
+									<table class="eval-result-table">
+										<thead>
 										<tr>
 											<th>指标名称</th>
 											<th>指标值</th>
 										</tr>
-									</thead>
-									<tbody>
+										</thead>
+										<tbody>
 										<tr v-for="(result, index) in evalDetail.results" :key="index">
 											<td>{{ result.metric_name }}</td>
 											<td>{{ result.metric_value }}</td>
@@ -142,12 +163,82 @@ const closeModal = () => {
 												{{ (evalDetail.results.reduce((acc, result) => acc + parseFloat(result.metric_value), 0) / evalDetail.results.length).toFixed(3) }}
 											</td>
 										</tr>
-									</tbody>
-								</table>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+
+						<div
+							v-if="mode.getMode() === 'Prompt'"
+							class="detail-section"
+						>
+							<div class="section-label">评估结果</div>
+							<div class="detail-item">
+							<span class="item-label">
+								<i class="fa-solid fa-dashboard"></i>
+								评估指标名称
+							</span>
+								<span class="item-value">{{evalDetail.evaluation.evaluation_results.metric_name}}</span>
+							</div>
+							<div class="detail-item">
+							<span class="item-label">
+								<i class="fa-solid fa-chart-line"></i>
+								警告级别
+							</span>
+								<span class="item-value">{{evalDetail.evaluation.evaluation_results.warning_level}}</span>
+							</div>
+
+							<div class="eval-result-container">
+								<div
+									v-if="evalDetail.evaluation.evaluation_results.dimension_evaluations.length === 0"
+									class="eval-empty-result"
+								>
+									暂无评估分数详情
+								</div>
+								<div v-else>
+									<table class="eval-result-table">
+										<thead>
+										<tr>
+											<th>指标名称</th>
+											<th>详细信息</th>
+											<th>分数</th>
+										</tr>
+										</thead>
+										<tbody>
+										<tr v-for="(result, index) in evalDetail.evaluation.evaluation_results.dimension_evaluations" :key="index">
+											<td>{{ result.dimension_name }}</td>
+											<td>{{ result.reasoning }}</td>
+											<td>{{ result.score }}</td>
+										</tr>
+										<tr>
+											<td>平均值</td>
+											<td></td>
+											<td>
+												{{ (evalDetail.evaluation.evaluation_results.dimension_evaluations.reduce((acc, result) => acc + parseFloat(result.score), 0) / evalDetail.evaluation.evaluation_results.dimension_evaluations.length).toFixed(3) }}
+											</td>
+										</tr>
+										</tbody>
+									</table>
+								</div>
 							</div>
 						</div>
 					</div>
 
+					<div class="eval-details-right">
+						<div class="detail-section">
+							<div class="section-label">原始 Prompt</div>
+							<div class="description-content">{{ evalDetail.evaluation.original_prompt }}</div>
+						</div>
+						<div class="detail-section">
+							<div class="section-label">优化版 Prompt</div>
+							<div class="description-content">{{ evalDetail.evaluation.optimized_prompt }}</div>
+						</div>
+						<div class="detail-section">
+							<div class="section-label">优化意见</div>
+							<div class="description-content">{{ evalDetail.evaluation.optimization_log.optimization_reasoning }}</div>
+						</div>
+					</div>
 				</div>
 			</div>
 		</template>
@@ -196,7 +287,21 @@ const closeModal = () => {
 
 .eval-details {
 	display: flex;
+	flex-direction: row;
+}
+
+.eval-details-left {
+	flex: 1;
+	display: flex;
 	flex-direction: column;
+	gap: 12px;
+}
+
+.eval-details-right {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
 }
 
 .detail-header {

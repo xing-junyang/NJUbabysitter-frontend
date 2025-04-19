@@ -5,6 +5,7 @@ import promptApis from "@/apis/promptApis";
 import {toast} from "@/store/toast";
 import LoaderComponent from "@/components/LoaderComponent.vue";
 import dataset from "@/apis/rag/dataset";
+import {mode} from "@/store/mode";
 
 const props = defineProps({
 	evals: {
@@ -56,7 +57,7 @@ const handleDelete = async (evalId) => {
 };
 
 const getDatasets = async () => {
-	if (!Array.isArray(props.evals)) return;
+	if (!Array.isArray(props.evals) || mode.getMode() === 'Prompt') return;
 	for (const evaluation of props.evals) {
 		if (!datasets.value[evaluation.dataset_id]) {
 			try {
@@ -102,9 +103,9 @@ const formatDate = (dateString) => {
 					<th>ID</th>
 					<th>名称</th>
 					<th>描述</th>
-					<th>评估数据集</th>
+					<th v-if="mode.getMode() === 'RAG'">评估数据集</th>
 					<th>创建时间</th>
-					<th>状态</th>
+					<th v-if="mode.getMode() === 'RAG'">状态</th>
 					<th>操作</th>
 				</tr>
 				</thead>
@@ -113,11 +114,12 @@ const formatDate = (dateString) => {
 					<td>{{ evaluation.id }}</td>
 					<td>{{ evaluation.name }}</td>
 					<td class="description-cell">{{ evaluation.description || '无描述' }}</td>
-					<td>{{ datasets[evaluation.dataset_id] ? datasets[evaluation.dataset_id]["name"] : ""}}</td>
+					<td v-if="mode.getMode() === 'RAG'">{{ datasets[evaluation.dataset_id] ? datasets[evaluation.dataset_id]["name"] : ""}}</td>
 					<td>{{ formatDate(evaluation.created_at) }}</td>
-					<td>{{evaluation.status}}</td>
+					<td v-if="mode.getMode() === 'RAG'">{{evaluation.status}}</td>
 					<td class="actions-cell">
 						<button
+							v-if="mode.getMode() === 'RAG'"
 							class="action-btn run-btn"
 							@click="handleRun(evaluation)"
 						>
@@ -140,6 +142,7 @@ const formatDate = (dateString) => {
 							编辑
 						</button>
 						<button
+							v-if="mode.getMode() === 'RAG'"
 							class="action-btn delete-btn"
 							@click="handleDelete(evaluation.id)"
 						>
