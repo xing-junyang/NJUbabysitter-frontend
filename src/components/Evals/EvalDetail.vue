@@ -7,6 +7,7 @@ import {toast} from "@/store/toast";
 import {mode} from "@/store/mode";
 import {formatDate, parseFileType} from "@/store/utils";
 import LoaderComponent from "@/components/LoaderComponent.vue";
+import CopyComponent from "@/components/CopyComponent.vue";
 
 const props = defineProps({
 	eval: {
@@ -218,6 +219,13 @@ const closeModal = () => {
 												{{ (evalDetail.evaluation.evaluation_results.dimension_evaluations.reduce((acc, result) => acc + parseFloat(result.score), 0) / evalDetail.evaluation.evaluation_results.dimension_evaluations.length).toFixed(3) }}
 											</td>
 										</tr>
+										<tr>
+											<td>综合得分</td>
+											<td></td>
+											<td>
+												{{ evalDetail.evaluation.evaluation_results.total_score }}
+											</td>
+										</tr>
 										</tbody>
 									</table>
 								</div>
@@ -227,15 +235,24 @@ const closeModal = () => {
 
 					<div class="eval-details-right">
 						<div class="detail-section">
-							<div class="section-label">原始 Prompt</div>
+							<div class="section-label">
+								<span>原始 Prompt</span>
+								<CopyComponent :text="evalDetail.evaluation.original_prompt" />
+							</div>
 							<div class="description-content">{{ evalDetail.evaluation.original_prompt }}</div>
 						</div>
 						<div class="detail-section">
-							<div class="section-label">优化版 Prompt</div>
+							<div class="section-label">
+								<span>优化版 Prompt</span>
+								<CopyComponent :text="evalDetail.evaluation.optimized_prompt" />
+							</div>
 							<div class="description-content">{{ evalDetail.evaluation.optimized_prompt }}</div>
 						</div>
 						<div class="detail-section">
-							<div class="section-label">优化意见</div>
+							<div class="section-label">
+								<span>优化意见</span>
+								<CopyComponent :text="evalDetail.evaluation.optimization_log.optimization_reasoning" />
+							</div>
 							<div class="description-content">{{ evalDetail.evaluation.optimization_log.optimization_reasoning }}</div>
 						</div>
 					</div>
@@ -344,6 +361,9 @@ const closeModal = () => {
 	border-bottom: 1px solid var(--color-background-lighter);
 	padding-bottom: 8px;
 	margin-bottom: 4px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 }
 
 .detail-item {

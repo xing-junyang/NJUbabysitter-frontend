@@ -21,16 +21,30 @@ const props = defineProps({
 const emit = defineEmits(['refresh', 'edit', 'view']);
 
 const datasets = ref({});
+const evaluations = ref([]);
 
 onMounted(() => {
-	getDatasets();
+	refresh()
 });
 
 watch(() => props.evals, (newVal) => {
 	if (newVal && newVal.length > 0) {
-		getDatasets();
+		refresh()
 	}
 }, { immediate: true });
+
+const refresh = () => {
+	getDatasets();
+	if (Array.isArray(props.evals) && props.evals.length > 0) {
+		evaluations.value = [];
+		for (const evaluation of props.evals) {
+			evaluations.value.push(evaluation);
+		}
+	} else {
+		evaluations.value = [];
+	}
+	sortEvals();
+}
 
 const handleEdit = (evaluation) => {
 	emit('edit', evaluation);
@@ -71,6 +85,16 @@ const getDatasets = async () => {
 	}
 }
 
+const sortEvals = () => {
+	if (evaluations.value.length > 0) {
+		if(mode.getMode() === 'RAG') {
+			evaluations.value.sort((a, b) => b.id - a.id);
+		} else if (mode.getMode() === 'Prompt') {
+			evaluations.value.sort((a, b) => b.round_number - a.round_number);
+		}
+	}
+};
+
 const handleRun = async (evaluation) => {
 	try {
 		const response = await ragApis.evaluationApi.runEvaluation(evaluation.id);
@@ -110,7 +134,7 @@ const formatDate = (dateString) => {
 				</tr>
 				</thead>
 				<tbody v-if="!loading && evals.length > 0">
-				<tr v-for="evaluation in evals" :key="evaluation.id">
+				<tr v-for="evaluation in evaluations" :key="evaluation.id">
 					<td>{{ evaluation.id }}</td>
 					<td>{{ evaluation.name }}</td>
 					<td class="description-cell">{{ evaluation.description || '无描述' }}</td>

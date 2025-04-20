@@ -208,8 +208,8 @@
 					<h3>快速链接</h3>
 					<ul>
 						<li><a href="/dashboard">控制台</a></li>
-						<li><a href="/rag-evaluation">RAG评估</a></li>
-						<li><a href="/prompt-evaluation">Prompt评估</a></li>
+						<li><a @click="startRagEval">RAG评估</a></li>
+						<li><a @click="startPromptEval">Prompt评估</a></li>
 						<li><a href="/docs">文档</a></li>
 					</ul>
 				</div>
