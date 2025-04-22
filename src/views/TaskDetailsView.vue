@@ -128,6 +128,11 @@ const fetchTaskDetails = async () => {
 
 const fetchEvaluations = async () => {
 	loadingEvaluations.value = true;
+	await fetchEvaluationsWithoutLoading()
+	loadingEvaluations.value = false;
+}
+
+const fetchEvaluationsWithoutLoading = async () => {
 	errorMessage.value = '';
 
 	try {
@@ -146,10 +151,9 @@ const fetchEvaluations = async () => {
 	} catch (error) {
 		console.error('获取评估列表失败:', error);
 		errorMessage.value = '无法加载评估列表，请稍后重试';
-	} finally {
-		loadingEvaluations.value = false;
 	}
 }
+
 
 const refreshTaskDetails = async () => {
 	await fetchTaskDetails();
@@ -324,6 +328,7 @@ const checkTooLongDesc = () => {
 			@refresh="refreshTaskDetails"
 			@edit="openEditEvalForm"
 			@view="openEvalResultModal"
+			@no-loading-refresh="fetchEvaluationsWithoutLoading"
 		>
 			<template #empty>
 				<div v-if="evaluations.length === 0" class="empty-state">

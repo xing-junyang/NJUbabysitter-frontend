@@ -489,6 +489,7 @@ const closeModal = () => {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
+	max-width: 100%;
 }
 
 .form-right {

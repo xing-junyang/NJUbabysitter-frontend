@@ -233,7 +233,7 @@ const closeModal = () => {
 						</div>
 					</div>
 
-					<div class="eval-details-right">
+					<div class="eval-details-right" v-if="mode.getMode() === 'Prompt'">
 						<div class="detail-section">
 							<div class="section-label">
 								<span>原始 Prompt</span>

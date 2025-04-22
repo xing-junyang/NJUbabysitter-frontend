@@ -66,7 +66,7 @@ watch(() => props.show, (newVal) => {
 	perspective: 1000px;
 	width:0;
 	height: 0;
-	top: 45%;
+	top: 50%;
 	left: 50%;
 	position: fixed;
 }
@@ -82,7 +82,7 @@ watch(() => props.show, (newVal) => {
 	width: var(--modal-width);
 	max-width: 1200px;
 	height: var(--modal-height);
-	max-height: 1000px;
+	max-height: 75vh;
 	z-index: 100;
 	display: flex;
 	flex-direction: column;
@@ -140,6 +140,6 @@ watch(() => props.show, (newVal) => {
 	text-align: left;
 	font-size: 1.6rem;
 	flex: 1;
-	overflow: hidden;
+	overflow: auto;
 }
 </style>

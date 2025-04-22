@@ -18,7 +18,7 @@ const props = defineProps({
 	}
 });
 
-const emit = defineEmits(['refresh', 'edit', 'view']);
+const emit = defineEmits(['refresh', 'edit', 'view', 'no-loading-refresh']);
 
 const datasets = ref({});
 const evaluations = ref([]);
@@ -95,7 +95,32 @@ const sortEvals = () => {
 	}
 };
 
+const refresher = setInterval(() => {
+	if (mode.getMode() === 'Prompt') return;
+	if (evaluations.value.length > 0) {
+		for (const evaluation of evaluations.value) {
+			if (evaluation.status === '进行中') {
+				emit('no-loading-refresh');
+			}
+		}
+	}
+}, 1000);
+
 const handleRun = async (evaluation) => {
+	if (evaluation.status === '进行中') {
+		toast.showToast('评估任务正在运行中，请稍后再试', 'warning');
+		return;
+	}
+
+	if (evaluation.status === '已完成') {
+		toast.showToast('评估任务已完成，请查看结果', 'warning');
+		return;
+	}
+
+	const timer = setTimeout(() => {
+		toast.showToast('评估任务已启动', 'success');
+		emit('no-loading-refresh')
+	}, 1000);
 	try {
 		const response = await ragApis.evaluationApi.runEvaluation(evaluation.id);
 		if (response.status === 200) {
@@ -103,10 +128,12 @@ const handleRun = async (evaluation) => {
 			emit('refresh');
 		} else {
 			toast.showToast('启动评估任务失败，请稍后重试', 'error');
+			clearTimeout(timer);
 		}
 	} catch (error) {
 		console.error('启动评估任务失败:', error);
 		toast.showToast('启动评估任务失败，请稍后重试', 'error');
+		clearTimeout(timer);
 	}
 	emit('refresh');
 };
@@ -140,12 +167,16 @@ const formatDate = (dateString) => {
 					<td class="description-cell">{{ evaluation.description || '无描述' }}</td>
 					<td v-if="mode.getMode() === 'RAG'">{{ datasets[evaluation.dataset_id] ? datasets[evaluation.dataset_id]["name"] : ""}}</td>
 					<td>{{ formatDate(evaluation.created_at) }}</td>
-					<td v-if="mode.getMode() === 'RAG'">{{evaluation.status}}</td>
+					<td v-if="mode.getMode() === 'RAG'">
+						<i v-if="evaluation.status === '进行中'" class="fa-solid fa-spinner fa-spin"></i>
+						{{evaluation.status}}
+					</td>
 					<td class="actions-cell">
 						<button
 							v-if="mode.getMode() === 'RAG'"
 							class="action-btn run-btn"
 							@click="handleRun(evaluation)"
+							:class="{ 'disabled': evaluation.status === '进行中' || evaluation.status === '已完成' }"
 						>
 							<i class="fa-solid fa-play"></i>
 							运行
@@ -153,7 +184,7 @@ const formatDate = (dateString) => {
 						<button
 							class="action-btn view-btn"
 							@click="handleView(evaluation)"
-							:class="{ 'disabled': evaluation.status === '等待中' }"
+							:class="{ 'disabled': evaluation.status === '等待中' || evaluation.status === '进行中' }"
 						>
 							<i class="fa-solid fa-eye"></i>
 							查看结果
