@@ -3,6 +3,7 @@ import {ref, onMounted, computed, watch} from 'vue';
 import ragApis from '@/apis/ragApis';
 import promptApis from "@/apis/promptApis";
 import TaskForm from "@/components/Tasks/TaskForm.vue";
+import CustomMetricForm from "@/components/Metrics/CustomMetricForm.vue";
 import {mode} from "@/store/mode";
 import PaginationComponent from "@/components/PaginationComponent.vue";
 import LoaderComponent from "@/components/LoaderComponent.vue";
@@ -18,6 +19,7 @@ const currentPage = ref(1);
 const perPage = ref(10);
 const loading = ref(true);
 const searchQuery = ref('');
+const showCustomMetricForm = ref(false);
 const showNewTaskForm = ref(false);
 const showEditTaskForm = ref(false);
 const selectedTask = ref(null);
@@ -51,6 +53,10 @@ const clearSearch = () => {
 
 const openNewTaskForm = () => {
 	showNewTaskForm.value = true;
+};
+
+const openNewCustomMetricForm = () => {
+  showCustomMetricForm.value = true;
 };
 
 const openEditTaskForm = (task) => {
@@ -255,6 +261,13 @@ watch(mode.getModeRef(), () => {
 			@close="showEditTaskForm = false"
 			@saved="refreshTasks"
 		/>
+
+    <CustomMetricForm
+        :visible="showCustomMetricForm"
+        @close="showCustomMetricForm = false"
+        @saved="refreshTasks"
+    />
+
 	</div>
 </template>
 

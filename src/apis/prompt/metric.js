@@ -17,7 +17,20 @@ const metric = {
      * @returns {Promise<Object>} 创建的指标数据及成功状态
      */
     createMetric: (metricData) => {
-        return axios.post('/api/metrics/', metricData);
+        return axios.post('/api/metrics/', {
+            name: metricData.name,
+            metric_type: 'user_created',
+            applicable_prompt_type: metricData.applicable_prompt_type,
+            config: {
+                dimensions: metricData.config.dimensions.map(dim => ({
+                    name: dim.name,
+                    weight: dim.weight,
+                    evaluation_rules: [],
+                    description: dim.description || ''
+                })),
+                thresholds: metricData.config.thresholds
+            }
+        });
     },
 
     /**
