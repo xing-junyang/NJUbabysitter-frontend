@@ -10,6 +10,7 @@ import LoaderComponent from "@/components/LoaderComponent.vue";
 import EvalTable from "@/components/Evals/EvalTable.vue";
 import EvalForm from "@/components/Evals/EvalForm.vue";
 import EvalDetail from "@/components/Evals/EvalDetail.vue";
+import TaskResultPanel from "@/components/TaskResultPanel.vue";
 
 // 路由参数
 const route = useRoute();
@@ -31,8 +32,8 @@ const isExpanded = ref(false);
 const evaluations = ref(null);
 const currentEditEval = ref(null);
 const currentShowingResultEval = ref(null);
-
-// 计算属性
+const showTaskResultModal = ref(false);
+const currentShowingTaskResult = ref(null);
 const filteredEvaluations = computed(() => {
 	if (!searchQuery.value) return evaluations.value;
 	return evaluations.value.filter(evaluation => evaluation.name.toLowerCase().includes(searchQuery.value.toLowerCase()));
@@ -191,6 +192,11 @@ const checkTooLongDesc = () => {
 	if (!descElement) return false;
 	console.log('是否过长:', descElement.scrollWidth, descElement.clientWidth);
 	tooLongDesc.value = descElement.scrollWidth > descElement.clientWidth;
+}
+const openTaskResultModal = () => {
+  currentShowingTaskResult.value = task.value;
+  showTaskResultModal.value = true;
+  console.log('打开任务结果面板', task.value); // 调试用
 };
 </script>
 
@@ -291,7 +297,13 @@ const checkTooLongDesc = () => {
 				<span v-if="tooLongDesc && !isExpanded" class="expand" @click="expandDesc">展开</span>
 				<span v-if="tooLongDesc && isExpanded" class="collapse" @click="collapseDesc">收起</span>
 			</div>
-		</div>
+      <div class="task-details-item">
+        <button class="action-btn" @click="openTaskResultModal">
+          <i class="fa-solid fa-chart-bar"></i>
+          查看任务可视化结果
+        </button>
+      </div>
+    </div>
 
 		<!-- 评估列表头部区域 -->
 		<div class="header-section" style="margin-top: 24px;">
@@ -351,9 +363,7 @@ const checkTooLongDesc = () => {
 				</div>
 			</template>
 		</EvalTable>
-
-
-		<!-- 弹窗组件 -->
+    <!-- 弹窗组件 -->
 		<TaskForm
 			:visible="showEditTaskForm"
 			:is-edit="true"
@@ -384,6 +394,11 @@ const checkTooLongDesc = () => {
 			:eval="currentShowingResultEval"
 			@close="showEvalResultModal = false"
 		/>
+    <TaskResultPanel
+        :visible="showTaskResultModal"
+        :task="currentShowingTaskResult"
+        @close="showTaskResultModal = false"
+    />
 	</div>
 </template>
 
@@ -588,6 +603,10 @@ const checkTooLongDesc = () => {
 	font-size: 16px;
 }
 
+.visual-btn i {
+  color: white; /* 图标颜色统一 */
+}
+
 .task-details-item .title {
 	font-weight: bold;
 	color: var(--color-text);
@@ -693,4 +712,32 @@ const checkTooLongDesc = () => {
 		grid-template-columns: 1fr 1fr;
 	}
 }
+
+.task-details-item .visual-btn {
+  margin-top: 16px;
+  background-color: var(--color-nju);
+  color: white;
+}
+
+.task-details-item .visual-btn:hover {
+  background-color: var(--color-nju-lighter);
+}
+
+.visual-btn:hover i {
+  color: white;
+}
+
+.visual-tabs button {
+  padding: 8px 16px;
+  background: var(--color-background-lighter);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.visual-tabs button.active {
+  background: var(--color-nju);
+  color: white;
+}
+
 </style>

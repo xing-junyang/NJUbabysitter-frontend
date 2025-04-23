@@ -1,7 +1,7 @@
 import {produceNewInterceptor} from "@/apis/interceptorFactory";
 
 // TODO: 设置 prompt baseUrl
-const baseURL = "http://localhost:8081";
+const baseURL = "http://localhost:5001";
 
 const api = produceNewInterceptor(baseURL)
 

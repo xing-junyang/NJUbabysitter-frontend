@@ -20,7 +20,12 @@ const evaluation = {
     /**
      * 获取特定任务下的所有评估轮次
      * @param {number} taskId - 任务ID
-     * @returns {Promise} 评估轮次列表
+     * @returns {Promise} 包含items数组和total总数的对象
+     * @example
+     * {
+     *   items: [评估对象数组],
+     *   total: 总数
+     * }
      */
     getEvaluationList(taskId) {
         return axios.get(`/api/tasks/${taskId}/evaluations`);
@@ -82,6 +87,64 @@ const evaluation = {
      */
     getEvaluationResults(evalId) {
         return axios.get(`/api/evaluations/${evalId}/results`);
+    },
+
+    /**
+     * 获取特定任务评估趋势可视化数据
+     * @param {number} taskId - 任务ID
+     * @param {Object} [params] - 查询参数
+     * @param {boolean} [params.data_only] - 是否只返回数据不返回图表
+     * @returns {Promise} 趋势可视化数据
+     */
+    getEvaluationTrend(taskId, params) {
+        return axios.get(`/api/tasks/${taskId}/visualization/trend`, { params });
+    },
+
+    /**
+     * 获取特定评估轮次的雷达图数据
+     * @param {number} evalId - 评估ID
+     * @param {Object} [params] - 查询参数
+     * @param {boolean} [params.data_only] - 是否只返回数据不返回图表
+     * @returns {Promise} 雷达图数据
+     */
+    getEvaluationRadar(evalId, params) {
+        return axios.get(`/api/evaluations/${evalId}/visualization/radar`, { params });
+    },
+
+    /**
+     * 获取任务内指标相关性热力图数据
+     * @param {number} taskId - 任务ID
+     * @param {Object} [params] - 查询参数
+     * @param {boolean} [params.data_only] - 是否只返回数据不返回图表
+     * @returns {Promise} 热力图数据
+     */
+    getEvaluationHeatmap(taskId, params) {
+        return axios.get(`/api/tasks/${taskId}/visualization/heatmap`, { params });
+    },
+
+    /**
+     * 获取特定任务下多轮评估的比较数据
+     * @param {number} taskId - 任务ID
+     * @param {Object} params - 查询参数
+     * @param {string} params.eval_ids - 要比较的评估ID列表，以逗号分隔
+     * @param {boolean} [params.data_only] - 是否只返回数据不返回图表
+     * @returns {Promise} 评估比较数据
+     */
+    getEvaluationComparison(taskId, params) {
+        return axios.get(`/api/tasks/${taskId}/comparison`, { params });
+    },
+
+    /**
+     * 根据数据动态生成可视化图像
+     * @param {string} imageType - 图像类型 (如 'radar', 'bar', 'line')
+     * @param {Object} data - 生成图像所需数据
+     * @param {string} data.title - 图像标题
+     * @param {Array<string>} data.metrics - 指标名称数组
+     * @param {Array<number>} data.values - 指标值数组
+     * @returns {Promise} 包含base64编码图像数据的Promise
+     */
+    generateVisualizationImage(imageType, data) {
+        return axios.get(`/api/visualization/image/${imageType}`, { data });
     }
 };
 

@@ -56,6 +56,35 @@ const getEvalResults = async (evalId) => {
 	}
 };
 
+const radarImage = ref('');
+
+const getRadarImage = async (evalId) => {
+  try {
+    const response = await ragApis.evaluationApi.getEvaluationRadar(evalId);
+    radarImage.value = 'data:image/png;base64,' + response.data.chart.image;
+  } catch (error) {
+    console.error('获取雷达图失败:', error);
+    toast.showToast('获取雷达图失败', 'warning');
+  }
+};
+
+watch(() => props.visible, (newVal) => {
+  if(newVal) {
+    getEvalResults(props.eval.id);
+    getRadarImage(props.eval.id);
+  }
+});
+const downloadRadarImage = () => {
+  if (!radarImage.value) return;
+
+  const link = document.createElement('a');
+  link.href = radarImage.value;
+  link.download = `评估雷达图_${props.eval.id}.png`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
 const closeModal = () => {
 	emit('close');
 }
@@ -167,6 +196,14 @@ const closeModal = () => {
 										</tbody>
 									</table>
 								</div>
+                <!-- 添加雷达图显示区域 -->
+                <div v-if="radarImage" class="radar-chart-container">
+                  <div class="section-label">评估指标雷达图</div>
+                  <img :src="radarImage" alt="评估雷达图" class="radar-image" />
+                  <button @click="downloadRadarImage" class="download-btn">
+                    <i class="fa-solid fa-download"></i> 下载图片
+                  </button>
+                </div>
 							</div>
 						</div>
 
@@ -447,5 +484,35 @@ const closeModal = () => {
 
 .eval-result-table td:hover {
 	background-color: var(--color-background-secondary);
+}
+.radar-chart-container {
+  margin-top: 20px;
+  padding: 16px;
+  background-color: var(--color-background);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.radar-image {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto 10px;
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.download-btn {
+  padding: 8px 16px;
+  background-color: var(--color-nju);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.download-btn:hover {
+  background-color: var(--color-nju-lighter);
 }
 </style>
