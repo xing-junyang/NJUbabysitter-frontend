@@ -11,7 +11,7 @@ import EvalTable from "@/components/Evals/EvalTable.vue";
 import EvalForm from "@/components/Evals/EvalForm.vue";
 import EvalDetail from "@/components/Evals/EvalDetail.vue";
 import TaskResultPanel from "@/components/TaskResultPanel.vue";
-
+import PromptResultPanel from "@/components/PromptResultPanel.vue";
 // 路由参数
 const route = useRoute();
 const router = useRouter();
@@ -395,6 +395,13 @@ const openTaskResultModal = () => {
 			@close="showEvalResultModal = false"
 		/>
     <TaskResultPanel
+        v-if="mode.getMode() === 'RAG'"
+        :visible="showTaskResultModal"
+        :task="currentShowingTaskResult"
+        @close="showTaskResultModal = false"
+    />
+    <PromptResultPanel
+        v-else
         :visible="showTaskResultModal"
         :task="currentShowingTaskResult"
         @close="showTaskResultModal = false"

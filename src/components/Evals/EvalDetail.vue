@@ -24,12 +24,20 @@ const emit = defineEmits(['close']);
 const evalDetail = ref({});
 const loading = ref(false);
 
+const radarImage = ref('');
+const promptRadarImage = ref('');
+
+// 合并watch监听器
 watch(() => props.visible, (newVal) => {
-	//TODO: do something...
-	if(newVal) {
-		getEvalResults(props.eval.id);
-	}
-})
+  if(newVal) {
+    getEvalResults(props.eval.id);
+    if (mode.getMode() === 'RAG') {
+      getRadarImage(props.eval.id);
+    } else {
+      getPromptRadarImage(props.eval.id);
+    }
+  }
+});
 
 const getEvalResults = async (evalId) => {
 	loading.value = true;
@@ -56,8 +64,6 @@ const getEvalResults = async (evalId) => {
 	}
 };
 
-const radarImage = ref('');
-
 const getRadarImage = async (evalId) => {
   try {
     const response = await ragApis.evaluationApi.getEvaluationRadar(evalId);
@@ -68,22 +74,50 @@ const getRadarImage = async (evalId) => {
   }
 };
 
-watch(() => props.visible, (newVal) => {
-  if(newVal) {
-    getEvalResults(props.eval.id);
-    getRadarImage(props.eval.id);
+const getPromptRadarImage = async (evalId) => {
+  try {
+    // 确保使用正确的task_id
+    const taskId = evalDetail.value.evaluation?.task_id || evalId;
+    const roundNumber = evalDetail.value.evaluation?.round_number;
+
+    if (!taskId) {
+      throw new Error('缺少task_id参数');
+    }
+    if (!roundNumber) {
+      throw new Error('缺少round_number参数');
+    }
+
+    const response = await promptApis.evaluationApi.getDimensionDetails(taskId, {
+      type: 'image',
+      base64: true,
+      round: roundNumber
+    });
+
+    console.log('雷达图API响应:', response);
+    if (!response.data?.data?.image) {
+      throw new Error('无效的响应数据');
+    }
+
+    promptRadarImage.value = 'data:image/png;base64,' + response.data.data.image;
+  } catch (error) {
+    console.error('获取Prompt雷达图失败:', error);
+    console.error('完整错误:', error);
+    toast.showToast(`获取Prompt雷达图失败: ${error.message}`, 'warning');
   }
-});
+};
+
 const downloadRadarImage = () => {
-  if (!radarImage.value) return;
+  const image = mode.getMode() === 'RAG' ? radarImage.value : promptRadarImage.value;
+  if (!image) return;
 
   const link = document.createElement('a');
-  link.href = radarImage.value;
+  link.href = image;
   link.download = `评估雷达图_${props.eval.id}.png`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
 };
+
 
 const closeModal = () => {
 	emit('close');
@@ -266,6 +300,16 @@ const closeModal = () => {
 										</tbody>
 									</table>
 								</div>
+                <div
+                  v-if="mode.getMode() === 'Prompt'"
+                  class="detail-section"
+                >
+                  <div class="section-label">评估维度雷达图</div>
+                  <img :src="promptRadarImage" alt="评估雷达图" class="radar-image" />
+                  <button @click="downloadRadarImage" class="download-btn">
+                    <i class="fa-solid fa-download"></i> 下载图片
+                  </button>
+                </div>
 							</div>
 						</div>
 					</div>
@@ -516,3 +560,4 @@ const closeModal = () => {
   background-color: var(--color-nju-lighter);
 }
 </style>
+
