@@ -28,13 +28,13 @@ const radarImage = ref('');
 const promptRadarImage = ref('');
 
 // 合并watch监听器
-watch(() => props.visible, (newVal) => {
+watch(() => props.visible, async (newVal) => {
   if(newVal) {
-    getEvalResults(props.eval.id);
+    await getEvalResults(props.eval.id);  // 先等待评估详情加载完成
     if (mode.getMode() === 'RAG') {
-      getRadarImage(props.eval.id);
+      await getRadarImage(props.eval.id);
     } else {
-      getPromptRadarImage(props.eval.id);
+      await getPromptRadarImage(props.eval.id);
     }
   }
 });
@@ -78,7 +78,8 @@ const getPromptRadarImage = async (evalId) => {
   try {
     // 确保使用正确的task_id
     const taskId = evalDetail.value.evaluation?.task_id || evalId;
-    const roundNumber = evalDetail.value.evaluation?.round_number;
+    // 直接从props.eval获取round_number，因为evalDetail可能还未加载
+    const roundNumber = props.eval?.round_number || evalDetail.value.evaluation?.round_number;
 
     if (!taskId) {
       throw new Error('缺少task_id参数');
