@@ -16,6 +16,7 @@ const currentImageType = ref('overview');
 const chartData = ref(null);
 
 // 获取可视化数据
+// 修改fetchVisualization方法，只保留trend相关逻辑
 const fetchVisualization = async (type) => {
   try {
     loading.value = true;
@@ -23,36 +24,11 @@ const fetchVisualization = async (type) => {
     currentImageType.value = type;
 
     let response;
-    switch(type) {
-      case 'comparison':
-        // 获取最后两个轮次进行比较
-        const evaluationsResponse = await promptApis.evaluationApi.getEvaluationList(props.task.id);
-        const rounds = evaluationsResponse.data.data.map(e => e.round_number);
-        if (rounds.length < 2) {
-          throw new Error('至少需要两个评估轮次才能进行比较');
-        }
-        response = await promptApis.evaluationApi.getRoundComparison(
-          props.task.id,
-          {
-            round1: rounds[rounds.length - 2],
-            round2: rounds[rounds.length - 1],
-            type: 'image',
-            base64: true
-          }
-        );
-        break;
-      case 'trend':
-        response = await promptApis.evaluationApi.getMetricsTrend(
-          props.task.id,
-          { type: 'image', base64: true }
-        );
-        break;
-      case 'overview':
-        response = await promptApis.evaluationApi.getMetricsOverview(
-          props.task.id,
-          { type: 'image', base64: true }
-        );
-        break;
+    if (type === 'trend') {
+      response = await promptApis.evaluationApi.getMetricsTrend(
+        props.task.id,
+        { type: 'image', base64: true }
+      );
     }
 
     chartData.value = response.data;
@@ -66,10 +42,10 @@ const fetchVisualization = async (type) => {
   }
 };
 
-// 默认加载overview数据
+// 修改默认加载trend数据
 watch(() => props.visible, (visible) => {
   if (visible && props.task) {
-    fetchVisualization('overview');
+    fetchVisualization('trend');
   }
 });
 </script>
@@ -104,27 +80,11 @@ watch(() => props.visible, (visible) => {
         <div class="button-group">
           <button
               class="action-btn"
-              :class="{ 'active-btn': currentImageType === 'overview' }"
-              @click="fetchVisualization('overview')"
-          >
-            <i class="fa-solid fa-chart-bar"></i>
-            指标概览
-          </button>
-          <button
-              class="action-btn"
               :class="{ 'active-btn': currentImageType === 'trend' }"
               @click="fetchVisualization('trend')"
           >
             <i class="fa-solid fa-chart-line"></i>
             趋势分析
-          </button>
-          <button
-              class="action-btn"
-              :class="{ 'active-btn': currentImageType === 'comparison' }"
-              @click="fetchVisualization('comparison')"
-          >
-            <i class="fa-solid fa-table-cells-large"></i>
-            轮次对比
           </button>
         </div>
       </div>
